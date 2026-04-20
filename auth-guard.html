@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auth Guard | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-auth-guard">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link is-active" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Authorization</div>
+            <h1 id="auth-guard">Auth Guard</h1>
+<p><code>AuthGuard</code> is the route-level companion to the package traits and NetPress authorization helpers. It produces Express 5 middleware that short-circuits requests with a <code>401</code> when the user is not authenticated or a <code>403</code> when they fail the authorization check.</p>
+<p>This package <code>AuthGuard</code> is authorization middleware, not the Laravel auth manager itself. Laravel-style named authentication guards now live in NetPress core under <code>Auth</code> from <code>@admicaa/netpress</code>; <code>AuthGuard</code> simply authenticates through that core layer first, then performs policy, role, or permission checks.</p>
+<h2 id="importing">Importing</h2>
+<pre><code class="language-js">import { AuthGuard } from '@admicaa/netpress-permissions';</code></pre>
+<p>Each method returns a fresh middleware function — safe to reuse across routes or mount per-route.</p>
+<h2 id="require-authentication">Require Authentication</h2>
+<pre><code class="language-js">router.get('/dashboard', AuthGuard.authenticated(), dashboardController.index);</code></pre>
+<p>Throws <code>HttpException(401, 'Unauthenticated')</code> if <code>req.user</code> is absent.</p>
+<h2 id="require-an-ability">Require An Ability</h2>
+<pre><code class="language-js">router.post('/posts', AuthGuard.can('posts.create'), postsController.store);
+router.patch('/posts/:id', AuthGuard.can('update', 'id'), postsController.update);</code></pre>
+<p>The second argument can be:</p>
+<ul>
+  <li>a string — treated as the name of a param on <code>req.params</code> to pass as the resource</li>
+  <li>a function — called with <code>req</code> and returns any value (typically a model)</li>
+  <li><code>null</code> — no resource is passed to the authorization helper</li>
+</ul>
+<p>Every <code>can</code> check runs through core <code>can(user, ability, resource)</code>, so registered policies are consulted first and permission-aware models fall back through <code>hasPermissionTo()</code>.</p>
+<h2 id="require-any-all-abilities">Require Any / All Abilities</h2>
+<pre><code class="language-js">AuthGuard.canAny(['posts.publish', 'posts.archive']);
+AuthGuard.canAll(['billing.read', 'billing.write']);</code></pre>
+<p><code>canAny</code> allows the request when at least one ability passes. <code>canAll</code> demands every listed ability.</p>
+<h2 id="role-checks">Role Checks</h2>
+<pre><code class="language-js">AuthGuard.role('editor', 'admin');      // any of the listed roles
+AuthGuard.roles('editor', 'reviewer');  // must have ALL of the listed roles</code></pre>
+<p>Both helpers read from the user's <code>getRoleNames()</code> (or <code>roles()</code>) to stay consistent with the <code>HasRoles</code> trait.</p>
+<h2 id="permission-checks">Permission Checks</h2>
+<pre><code class="language-js">AuthGuard.permission('posts.publish', 'posts.archive');
+AuthGuard.permissions('billing.read', 'billing.write');</code></pre>
+<p>These read the user's stored permission graph directly. Use <code>can()</code> when you want policy-aware ability checks, and <code>permission()</code> / <code>permissions()</code> when you want explicit permission-name checks.</p>
+<h2 id="guest-only-routes">Guest Only Routes</h2>
+<pre><code class="language-js">router.get('/login', AuthGuard.guest(), loginController.show);</code></pre>
+<p>Returns <code>403</code> if <code>req.user</code> is present.</p>
+<h2 id="custom-resource-resolution">Custom Resource Resolution</h2>
+<pre><code class="language-js">router.patch('/posts/:id', AuthGuard.can('update', async (req) =&gt; {
+  return Post.find(req.params.id);
+}), postsController.update);</code></pre>
+<p>The resolver runs per-request. Combine it with an async cache or request memoization if you need the model for both the guard and the controller.</p>
+<h2 id="error-handling">Error Handling</h2>
+<p><code>AuthGuard</code> throws <code>HttpException</code> from <code>@admicaa/netpress</code>. The framework's default error handler maps the <code>status</code> to the response code. If you use a custom error handler, make sure it respects <code>exception.status</code>.</p>
+<h2 id="stacking-middleware">Stacking Middleware</h2>
+<pre><code class="language-js">router.use('/admin', AuthGuard.authenticated(), AuthGuard.role('admin'));</code></pre>
+<p>Stacks behave like regular Express middleware: the first one that rejects wins. Put the cheapest check (authentication) first.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="traits.html">
+        <small>Previous</small>
+        <strong>Traits</strong>
+      </a>
+    
+      
+      <a href="policies.html">
+        <small>Next</small>
+        <strong>Policies</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#importing">Importing</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#require-authentication">Require Authentication</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#require-an-ability">Require An Ability</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#require-any-all-abilities">Require Any / All Abilities</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#role-checks">Role Checks</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#permission-checks">Permission Checks</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#guest-only-routes">Guest Only Routes</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#custom-resource-resolution">Custom Resource Resolution</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#error-handling">Error Handling</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#stacking-middleware">Stacking Middleware</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

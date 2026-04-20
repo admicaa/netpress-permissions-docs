@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configuration | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-configuration">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link is-active" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Getting Started</div>
+            <h1 id="configuration">Configuration</h1>
+<p>NetPress Permissions stores a single piece of global configuration that drives the model table names, column names, and database connection. The shape is inspired by Laravel Spatie's <code>config/permission.php</code> and can be overridden per application.</p>
+<h2 id="the-default-shape">The Default Shape</h2>
+<pre><code class="language-js">export default {
+  morphName: 'model',
+  driver: null,
+  connection: null,
+  pivotConnection: null,
+  tables: {
+    roles: 'roles',
+    permissions: 'permissions',
+    modelHasRoles: 'model_has_roles',
+    modelHasPermissions: 'model_has_permissions',
+    roleHasPermissions: 'role_has_permissions',
+  },
+  columns: {
+    id: 'id',
+    name: 'name',
+    description: 'description',
+    group: 'group',
+    modelPivot: 'modelId',
+    rolePivot: 'roleId',
+    permissionPivot: 'permissionId',
+  },
+};</code></pre>
+<p>The <code>vendor:publish</code> command writes this structure to <code>config/permissions.js</code>. At boot the service provider calls <code>configurePermissions(overrides)</code> so the final resolved config reflects your application.</p>
+<h2 id="fields-explained">Fields Explained</h2>
+<ul>
+  <li><code>morphName</code> — drives the polymorphic column prefix. <code>'model'</code> means the pivot tables use <code>modelType</code> and <code>modelId</code> columns. Set to <code>'subject'</code> if you prefer <code>subjectType</code>/<code>subjectId</code>.</li>
+  <li><code>driver</code> — <code>'sql'</code> or <code>'mongo'</code>. Published automatically by the publisher based on the connection you pick.</li>
+  <li><code>connection</code> — the Knex/Mongo connection name that holds the permissions tables.</li>
+  <li><code>pivotConnection</code> — the connection used for the pivot relation queries. Usually matches <code>connection</code>.</li>
+  <li><code>tables.*</code> — override any of the five table names (for example: <code>acl_roles</code>, <code>acl_permissions</code>).</li>
+  <li><code>columns.*</code> — override pivot and attribute column names if you are integrating with an existing schema.</li>
+</ul>
+<h2 id="changing-config-at-runtime">Changing Config At Runtime</h2>
+<pre><code class="language-js">import { configurePermissions } from '@admicaa/netpress-permissions';
+
+configurePermissions({
+  tables: { roles: 'acl_roles' },
+  columns: { rolePivot: 'role_id' },
+});</code></pre>
+<p><code>configurePermissions</code> merges your overrides on top of the defaults and then becomes the source of truth for every subsequent model and trait call. The models read from config lazily via <code>static get table()</code> so the change applies to queries you run right after.</p>
+<h2 id="where-the-provider-hooks-in">Where The Provider Hooks In</h2>
+<p><code>NetpressPermissionsServiceProvider.register()</code>:</p>
+<ol>
+  <li>Reads <code>config('permissions')</code> from your application's config repository.</li>
+  <li>Merges those overrides into the package defaults.</li>
+  <li>Calls <code>configurePermissions(...)</code>.</li>
+  <li>Binds the resolved shape into the container as <code>permissions.config</code>.</li>
+</ol>
+<p>If you subclass the provider (the publisher writes <code>app/Providers/PermissionsServiceProvider.js</code> for you), you can add custom bindings or load additional configuration before calling <code>super.register()</code>.</p>
+<h2 id="resetting-for-tests">Resetting For Tests</h2>
+<p><code>resetPermissionsConfig()</code> restores the defaults and is useful in test teardown hooks to guarantee isolation:</p>
+<pre><code class="language-js">import { resetPermissionsConfig } from '@admicaa/netpress-permissions';
+
+afterEach(() =&gt; {
+  resetPermissionsConfig();
+});</code></pre>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="installation.html">
+        <small>Previous</small>
+        <strong>Installation</strong>
+      </a>
+    
+      
+      <a href="publishing.html">
+        <small>Next</small>
+        <strong>Publishing Assets</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#the-default-shape">The Default Shape</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#fields-explained">Fields Explained</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#changing-config-at-runtime">Changing Config At Runtime</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#where-the-provider-hooks-in">Where The Provider Hooks In</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#resetting-for-tests">Resetting For Tests</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

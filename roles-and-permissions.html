@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roles and Permissions | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-roles-and-permissions">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link is-active" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Core Concepts</div>
+            <h1 id="roles-and-permissions">Roles and Permissions</h1>
+<p>The mental model is identical to Laravel Spatie: users have <strong>roles</strong>, roles have <strong>permissions</strong>, and users can also have permissions <strong>directly</strong>. Every assignment is polymorphic, so any model that mixes in <code>Authorizable</code> can act as the subject.</p>
+<h2 id="the-graph">The Graph</h2>
+<pre><code>User --- model_has_roles ---&gt; Role --- role_has_permissions ---&gt; Permission
+ \                                                              /
+  ----------- model_has_permissions --------------------------&gt;</code></pre>
+<p>Both direct and role-inherited permissions are merged when you ask <code>has</code> questions on the user (<code>user.hasPermissionTo('posts.publish')</code>, <code>user.getAllPermissions()</code>).</p>
+<h2 id="creating-roles-and-permissions">Creating Roles And Permissions</h2>
+<pre><code class="language-js">import { Role, Permission } from '@admicaa/netpress-permissions';
+
+const editor = await Role.findOrCreate('editor');
+const publish = await Permission.findOrCreate('posts.publish', {
+  group: 'posts',
+  description: 'Publish any post to the public feed',
+});</code></pre>
+<p><code>findOrCreate</code> is idempotent and safe to call from a seeder.</p>
+<h2 id="role-permission">Role → Permission</h2>
+<pre><code class="language-js">await editor.givePermissionTo(publish);
+await editor.givePermissionTo('posts.archive', 'posts.edit'); // resolved by name
+await editor.revokePermissionTo('posts.edit');
+await editor.syncPermissions('posts.publish', 'posts.archive');</code></pre>
+<p>You can pass:</p>
+<ul>
+  <li>A <code>Permission</code> model instance</li>
+  <li>A numeric id</li>
+  <li>A string name — the package will resolve it via <code>Permission.findByName(name)</code></li>
+</ul>
+<h2 id="user-role">User → Role</h2>
+<pre><code class="language-js">import { BaseModel } from '@admicaa/netpress';
+import { Authorizable } from '@admicaa/netpress-permissions';
+
+class User extends Authorizable(BaseModel) {
+  static table = 'users';
+}
+
+const user = await User.create({ name: 'Amina' });
+
+await user.assignRole(editor);
+await user.assignRole('reviewer');
+await user.syncRoles('editor', 'reviewer');
+await user.removeRole('reviewer');</code></pre>
+<h2 id="user-permission-direct">User → Permission (Direct)</h2>
+<p>Sometimes a user needs a single permission without earning a whole role:</p>
+<pre><code class="language-js">await user.givePermissionTo('billing.view');
+await user.revokePermissionTo('billing.view');
+await user.syncPermissions('billing.view');</code></pre>
+<h2 id="asking-questions">Asking Questions</h2>
+<pre><code class="language-js">await user.hasRole('editor');                       // true/false
+await user.hasAnyRole('editor', 'reviewer');        // true/false
+await user.hasAllRoles('editor', 'reviewer');       // true/false
+
+await user.hasPermissionTo('posts.publish');        // direct OR via roles
+await user.hasDirectPermission('billing.view');     // only direct
+await user.hasAnyPermission('a', 'b');              // any of the list
+await user.hasAllPermissions('a', 'b');             // all of the list
+
+await user.can('posts.publish');                    // policy-aware helper</code></pre>
+<p><code>can</code> runs through NetPress core authorization: it checks registered policies first, then falls back to the user's roles and direct permissions through <code>hasPermissionTo()</code>.</p>
+<h2 id="listing">Listing</h2>
+<pre><code class="language-js">const roles = await user.getRoles();                   // Role models
+const roleNames = await user.getRoleNames();           // ['editor']
+const direct = await user.getDirectPermissions();
+const viaRoles = await user.getPermissionsViaRoles();
+const all = await user.getAllPermissions();</code></pre>
+<h2 id="inverse-lookups">Inverse Lookups</h2>
+<p>Because the pivot is polymorphic, you can walk in the other direction:</p>
+<pre><code class="language-js">import { User, Admin } from '../app/models/index.js';
+
+const audit = await Permission.findOrCreate('audit.view');
+const userHolders = await audit.holders(User).get();    // Users with the permission
+const adminHolders = await audit.holders(Admin).get();  // Admins with the permission
+
+const manager = await Role.findOrCreate('manager');
+const managerUsers = await manager.assignees(User).get();</code></pre>
+<p>Use <code>holders(ModelClass)</code> on a <code>Permission</code> and <code>assignees(ModelClass)</code> on a <code>Role</code>. The class you pass must be registered in the morph map (the <code>Authorizable</code> trait doesn't do that for you — keep it explicit in one bootstrap file).</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="publishing.html">
+        <small>Previous</small>
+        <strong>Publishing Assets</strong>
+      </a>
+    
+      
+      <a href="models.html">
+        <small>Next</small>
+        <strong>Models</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#the-graph">The Graph</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#creating-roles-and-permissions">Creating Roles And Permissions</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#role-permission">Role → Permission</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#user-role">User → Role</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#user-permission-direct">User → Permission (Direct)</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#asking-questions">Asking Questions</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#listing">Listing</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#inverse-lookups">Inverse Lookups</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

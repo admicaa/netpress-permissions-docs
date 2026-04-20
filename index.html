@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-overview">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link is-active" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="hero-label">Implementation-synced docs</p>
+        <p class="hero-lead">
+          Laravel-style roles, permissions, policies, and AuthGuard middleware for
+          NetPress applications — built on top of the shared runtime and
+          polymorphic relation primitives that ship with the framework.
+        </p>
+        <div class="hero-actions">
+          <a class="hero-button is-primary" href="installation.html">Install The Package</a>
+          <a class="hero-button" href="policies.html">Understand Policies</a>
+          <a class="hero-button" href="auth-guard.html">Guard Your Routes</a>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <img class="hero-banner" src="logo/netpress-banner-light.svg" alt="Permissions banner" />
+        <p class="hero-command-label">Quick install</p>
+        <pre class="hero-command"><code>npm install @admicaa/netpress-permissions
+npm run artisan -- vendor:publish \
+  --provider=NetpressPermissionsServiceProvider
+npm run migrate</code></pre>
+      </div>
+    </section>
+  
+
+          <article class="article">
+            <div class="eyebrow">NetPress Permissions Docs</div>
+            <h1 id="netpress-permissions">NetPress Permissions</h1>
+<p><code>@admicaa/netpress-permissions</code> is the Laravel-style authorization package for NetPress. It ships roles, permissions, polymorphic assignments, an Express-friendly AuthGuard middleware, and a publisher that wires everything into your application with a single command.</p>
+<p>Authentication guards themselves live in NetPress core under <code>Auth</code> from <code>@admicaa/netpress</code>. This package sits one layer above that and focuses on authorization.</p>
+<p>For the core framework runtime, guards, policies, controllers, and the shared <code>can()</code> helper, start with <code>@admicaa/netpress</code> and the main framework project: &lt;https://github.com/admicaa/netpress&gt;</p>
+<h2 id="what-you-get">What You Get</h2>
+<ul>
+  <li><code>Role</code> and <code>Permission</code> Eloquent-style models backed by Knex</li>
+  <li><code>HasRoles</code> and <code>HasPermissions</code> traits composable through <code>Authorizable(BaseModel)</code></li>
+  <li>Polymorphic assignments so any model can carry roles or direct permissions</li>
+  <li>An <code>AuthGuard</code> middleware that wraps policy-aware ability and permission checks for Express 5 routes</li>
+  <li>Permission <strong>groups</strong> for clean UI display logic (e.g. <code>posts</code>, <code>users</code>, <code>billing</code>)</li>
+  <li><code>registerPolicy</code> integration for class-based resource policies</li>
+  <li>A <code>vendor:publish</code> flow that drops a config file, a migration, and a service provider into your app</li>
+</ul>
+<h2 id="when-to-reach-for-it">When To Reach For It</h2>
+<p>You need NetPress Permissions when your app has more than a couple of binary role checks and you want a predictable, test-friendly pattern for:</p>
+<ul>
+  <li>assigning users to roles, and roles to permissions;</li>
+  <li>granting direct per-model permissions without creating a role first;</li>
+  <li>resolving resource policies and permission names through the same <code>can()</code> helper;</li>
+  <li>guarding Express routes with a one-liner (<code>AuthGuard.can('posts.publish')</code>);</li>
+  <li>separating permissions into groups so your admin UI can render them sanely.</li>
+</ul>
+<h2 id="a-thirty-second-taste">A Thirty Second Taste</h2>
+<pre><code class="language-js">import { BaseModel } from '@admicaa/netpress';
+import {
+  Authorizable,
+  Permission,
+  Role,
+} from '@admicaa/netpress-permissions';
+
+class User extends Authorizable(BaseModel) {
+  static table = 'users';
+}
+
+const editor = await Role.findOrCreate('editor');
+const publish = await Permission.findOrCreate('posts.publish', { group: 'posts' });
+
+await editor.givePermissionTo(publish);
+
+const user = await User.create({ name: 'Amina' });
+await user.assignRole(editor);
+
+await user.can('posts.publish'); // true</code></pre>
+<h2 id="where-to-next">Where To Next</h2>
+<ul>
+  <li>Run through <a href="installation.html">Installation</a> to install the package and publish its assets.</li>
+  <li>Read <a href="roles-and-permissions.html">Roles and Permissions</a> for the mental model.</li>
+  <li>Read <a href="policies.html">Policies</a> if you want record-level rules.</li>
+  <li>Jump to <a href="auth-guard.html">Auth Guard</a> when you are ready to wire Express middleware.</li>
+</ul>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      <span></span>
+      
+      <a href="installation.html">
+        <small>Next</small>
+        <strong>Installation</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#what-you-get">What You Get</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#when-to-reach-for-it">When To Reach For It</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#a-thirty-second-taste">A Thirty Second Taste</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#where-to-next">Where To Next</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

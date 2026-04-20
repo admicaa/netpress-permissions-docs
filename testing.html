@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testing | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-testing">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link is-active" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Reference</div>
+            <h1 id="testing">Testing</h1>
+<p>The package ships its own Jest suite and is designed to be straightforward to test inside consuming applications. This page walks through patterns for keeping your tests isolated and deterministic.</p>
+<h2 id="built-in-suite">Built-In Suite</h2>
+<pre><code class="language-bash">cd packages/netpress-permissions
+npm test</code></pre>
+<p>Under the hood this runs:</p>
+<pre><code class="language-bash">NODE_OPTIONS='--experimental-vm-modules --import tsx' \
+  jest --config ./jest.config.js --runInBand --detectOpenHandles</code></pre>
+<p>The suite covers:</p>
+<ul>
+  <li><code>NetpressPermissionsTest.js</code> — role/permission graph and morph lookups</li>
+  <li><code>AuthGuardTest.js</code> — Express middleware (401 / 403 behaviour, policy + permission checks)</li>
+  <li><code>PublisherTest.js</code> — vendor:publish flow and provider hydration</li>
+</ul>
+<h2 id="isolating-state-between-tests">Isolating State Between Tests</h2>
+<p>Authorization carries a lot of shared global state. Reset it in every test teardown:</p>
+<pre><code class="language-js">import {
+  resetConnectionRegistry,
+  resetMorphMap,
+  resetAuthGuards,
+  resetPolicies,
+  container,
+} from '@admicaa/netpress';
+import {
+  resetPermissionsConfig,
+} from '@admicaa/netpress-permissions';
+
+afterEach(() =&gt; {
+  resetPermissionsConfig();
+  resetAuthGuards();
+  resetPolicies();
+  resetMorphMap();
+  resetConnectionRegistry();
+  container.reset();
+});</code></pre>
+<h2 id="a-minimal-integration-test">A Minimal Integration Test</h2>
+<pre><code class="language-js">import knexLib from 'knex';
+import { BaseModel, bindActiveConnection } from '@admicaa/netpress';
+import {
+  Authorizable,
+  Permission,
+  Role,
+  createPermissionTables,
+} from '@admicaa/netpress-permissions';
+
+class User extends Authorizable(BaseModel) {
+  static table = 'users';
+}
+
+let knex;
+
+beforeEach(async () =&gt; {
+  knex = knexLib({
+    client: 'better-sqlite3',
+    connection: { filename: ':memory:' },
+    useNullAsDefault: true,
+  });
+
+  await knex.schema.createTable('users', (table) =&gt; {
+    table.increments('id').primary();
+    table.string('name').notNullable();
+  });
+
+  await createPermissionTables(knex);
+
+  bindActiveConnection({ name: 'sqlite', driver: 'sqlite', client: knex, reset: true });
+  BaseModel.registerMorphMap({ user: User });
+});
+
+afterEach(async () =&gt; {
+  await knex.destroy();
+});
+
+it('grants a permission via a role', async () =&gt; {
+  const editor = await Role.findOrCreate('editor');
+  const publish = await Permission.findOrCreate('posts.publish');
+  await editor.givePermissionTo(publish);
+
+  const user = await User.create({ name: 'Amina' });
+  await user.assignRole(editor);
+
+  expect(await user.can('posts.publish')).toBe(true);
+});</code></pre>
+<h2 id="testing-middleware">Testing Middleware</h2>
+<p>Invoke <code>AuthGuard.*()</code> directly without a running Express server:</p>
+<pre><code class="language-js">function invoke(middleware, req = {}) {
+  return new Promise((resolve) =&gt; middleware(req, {}, resolve));
+}
+
+it('rejects guests', async () =&gt; {
+  const err = await invoke(AuthGuard.authenticated(), {});
+  expect(err).toMatchObject({ status: 401 });
+});</code></pre>
+<p>The <code>next</code> callback receives the thrown exception, which lets Jest assert status codes without running the whole HTTP stack.</p>
+<h2 id="mocking-the-user">Mocking The User</h2>
+<p>For most tests it is simpler to use <code>Authorizable(BaseModel)</code> against an in-memory database than to mock the user. When you truly need a mock:</p>
+<pre><code class="language-js">const fakeUser = {
+  id: 1,
+  hasPermissionTo: async () =&gt; true,
+  hasAnyRole: async () =&gt; true,
+  hasAllRoles: async () =&gt; true,
+  getRoleNames: async () =&gt; ['admin'],
+};</code></pre>
+<p>The permission traits and <code>AuthGuard</code> only call the methods above, so a plain object works fine for unit tests that don't care about the persistence layer.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="api.html">
+        <small>Previous</small>
+        <strong>API Reference</strong>
+      </a>
+    
+      <span></span>
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#built-in-suite">Built-In Suite</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#isolating-state-between-tests">Isolating State Between Tests</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#a-minimal-integration-test">A Minimal Integration Test</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#testing-middleware">Testing Middleware</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#mocking-the-user">Mocking The User</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Models | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-models">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link is-active" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Core Concepts</div>
+            <h1 id="models">Models</h1>
+<p>The package ships two Eloquent-style models that extend <code>BaseModel</code> from <code>@admicaa/netpress</code>. They are fully queryable like any other NetPress model, and their tables and columns come from the configuration you set up in <a href="configuration.html">Configuration</a>.</p>
+<h2 id="role">Role</h2>
+<pre><code class="language-js">import { Role } from '@admicaa/netpress-permissions';</code></pre>
+<h3 id="fillable">Fillable</h3>
+<ul>
+  <li><code>name</code> — required, unique</li>
+  <li><code>description</code> — optional display-only copy</li>
+</ul>
+<h3 id="relations">Relations</h3>
+<ul>
+  <li><code>permissions()</code> — belongsToMany <code>Permission</code> via <code>role_has_permissions</code></li>
+  <li><code>assignees(ModelClass)</code> — morphedByMany subjects via <code>model_has_roles</code></li>
+</ul>
+<h3 id="methods">Methods</h3>
+<pre><code class="language-js">await role.getPermissions();
+await role.givePermissionTo(permission);
+await role.revokePermissionTo(permission);
+await role.syncPermissions(permission1, permission2);
+await role.hasPermissionTo('posts.publish');
+
+Role.findByName('editor');
+Role.findOrCreate('editor');</code></pre>
+<h2 id="permission">Permission</h2>
+<pre><code class="language-js">import { Permission } from '@admicaa/netpress-permissions';</code></pre>
+<h3 id="fillable-2">Fillable</h3>
+<ul>
+  <li><code>name</code> — required, unique</li>
+  <li><code>description</code> — optional display-only copy</li>
+  <li><code>group</code> — optional grouping key for UI rendering (see <a href="permission-groups.html">Permission Groups</a>)</li>
+</ul>
+<h3 id="relations-2">Relations</h3>
+<ul>
+  <li><code>roles()</code> — belongsToMany <code>Role</code> via <code>role_has_permissions</code></li>
+  <li><code>holders(ModelClass)</code> — morphedByMany subjects via <code>model_has_permissions</code></li>
+</ul>
+<h3 id="methods-2">Methods</h3>
+<pre><code class="language-js">Permission.findByName('posts.publish');
+Permission.findOrCreate('posts.publish', { group: 'posts' });
+
+Permission.findByGroup('posts');  // Permission[] with group === 'posts'
+Permission.groupedBy();           // { posts: [...], users: [...], ... }</code></pre>
+<h2 id="custom-models">Custom Models</h2>
+<p>Two ways to extend:</p>
+<h3 id="1-subclass-and-re-register">1. Subclass And Re-Register</h3>
+<pre><code class="language-js">import { Role as PackageRole } from '@admicaa/netpress-permissions';
+
+export default class Role extends PackageRole {
+  async getHumanLabel() {
+    return this.description || this.name;
+  }
+}</code></pre>
+<p>Subclassing keeps <code>connection</code>, <code>table</code>, and fillable attributes inherited while giving you a place to hang domain logic.</p>
+<h3 id="2-override-the-table-name">2. Override The Table Name</h3>
+<p>You rarely need to subclass just to rename a table. Update <code>config.tables</code> or <code>config.columns</code> in your <code>config/permissions.js</code> instead — the default models read through the config on every query.</p>
+<h2 id="primary-keys">Primary Keys</h2>
+<p>Both models use <code>id</code> as the primary key by default. If your app uses <code>uuid</code> primary keys, set <code>columns.id</code> in config and also add an override to the models themselves:</p>
+<pre><code class="language-js">export default class Role extends PackageRole {
+  static primaryKey = 'uuid';
+}</code></pre>
+<p>Permission resolution in <code>entities.js</code> calls <code>ModelClass.primaryKey || 'id'</code> so this flows through to <code>resolveEntityIds</code>.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="roles-and-permissions.html">
+        <small>Previous</small>
+        <strong>Roles and Permissions</strong>
+      </a>
+    
+      
+      <a href="traits.html">
+        <small>Next</small>
+        <strong>Traits</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#role">Role</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#fillable">Fillable</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#relations">Relations</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#methods">Methods</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#permission">Permission</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#fillable-2">Fillable</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#relations-2">Relations</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#methods-2">Methods</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#custom-models">Custom Models</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#1-subclass-and-re-register">1. Subclass And Re-Register</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-3" href="#2-override-the-table-name">2. Override The Table Name</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#primary-keys">Primary Keys</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

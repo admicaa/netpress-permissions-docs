@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Migrations | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-migrations">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link is-active" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Features</div>
+            <h1 id="migrations">Migrations</h1>
+<p>NetPress Permissions ships a single migration helper that creates the five tables the package needs. The published migration delegates to the helper so you can customise columns without forking the package.</p>
+<h2 id="the-helper">The Helper</h2>
+<pre><code class="language-js">import {
+  createPermissionTables,
+  dropPermissionTables,
+} from '@admicaa/netpress-permissions';</code></pre>
+<p>Both functions accept either a Knex instance or a NetPress migration schema context. Under the hood they normalize the schema operations into the same <code>hasTable</code>, <code>createTable</code>, <code>dropTableIfExists</code> interface, so the migration runs identically on SQL or Mongo connections.</p>
+<h2 id="the-published-migration">The Published Migration</h2>
+<pre><code class="language-js">import {
+  createPermissionTables,
+  dropPermissionTables,
+} from '@admicaa/netpress-permissions';
+
+const permissionsConfig = {
+  driver: 'mongo',
+  connection: 'mongo',
+  pivotConnection: 'mongo',
+};
+
+export async function up(schema) {
+  await createPermissionTables(schema.connection('mongo'), permissionsConfig);
+}
+
+export async function down(schema) {
+  await dropPermissionTables(schema.connection('mongo'), permissionsConfig);
+}</code></pre>
+<p>The <code>up</code> function is idempotent — existing tables are skipped rather than rebuilt. Use <code>down</code> to tear the schema back down in tests or rollbacks.</p>
+<h2 id="tables-created">Tables Created</h2>
+<ul>
+  <li><code>roles</code> — id, name (unique), description</li>
+  <li><code>permissions</code> — id, name (unique), group (nullable, indexed), description</li>
+  <li><code>role_has_permissions</code> — roleId + permissionId unique composite, indexed both ways</li>
+  <li><code>model_has_roles</code> — modelType + modelId + roleId unique, indexed</li>
+  <li><code>model_has_permissions</code> — modelType + modelId + permissionId unique, indexed</li>
+</ul>
+<p>The column names come from <code>config.columns</code>. The polymorphic type column is built from <code>config.morphName</code> (default <code>'model'</code>), yielding <code>modelType</code>.</p>
+<h2 id="overriding-column-names">Overriding Column Names</h2>
+<p><code>createPermissionTables(target, overrides)</code> accepts an overrides object:</p>
+<pre><code class="language-js">await createPermissionTables(knex, {
+  tables: { roles: 'acl_roles' },
+  columns: { rolePivot: 'role_id' },
+});</code></pre>
+<p>The helper merges overrides on top of the current runtime config — perfect for tests that create an isolated schema.</p>
+<h2 id="running-migrations">Running Migrations</h2>
+<pre><code class="language-bash">npm run migrate           # applies pending migrations
+npm run migrate -- --step # one migration at a time
+npm run migrate -- :rollback</code></pre>
+<p>The published permissions migration participates in your app's normal migration flow. Running it twice is safe because of the <code>hasTable</code> checks.</p>
+<h2 id="seeding-default-roles">Seeding Default Roles</h2>
+<p>Create a seeder that inserts a baseline so new environments bootstrap with useful data:</p>
+<pre><code class="language-js">import { Permission, Role } from '@admicaa/netpress-permissions';
+
+export default async function seedRoles() {
+  const admin = await Role.findOrCreate('admin', { description: 'Full access' });
+  const editor = await Role.findOrCreate('editor', { description: 'Content access' });
+
+  const publish = await Permission.findOrCreate('posts.publish', { group: 'posts' });
+  const archive = await Permission.findOrCreate('posts.archive', { group: 'posts' });
+
+  await admin.syncPermissions(publish, archive);
+  await editor.syncPermissions(publish);
+}</code></pre>
+<p>Run it with <code>npm run seed</code> after your migrations.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="permission-groups.html">
+        <small>Previous</small>
+        <strong>Permission Groups</strong>
+      </a>
+    
+      
+      <a href="api.html">
+        <small>Next</small>
+        <strong>API Reference</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#the-helper">The Helper</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#the-published-migration">The Published Migration</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#tables-created">Tables Created</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#overriding-column-names">Overriding Column Names</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#running-migrations">Running Migrations</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#seeding-default-roles">Seeding Default Roles</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

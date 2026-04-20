@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Permission Groups | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-permission-groups">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link is-active" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Features</div>
+            <h1 id="permission-groups">Permission Groups</h1>
+<p>Groups are a purely <strong>display-layer</strong> feature. They help you sort permissions into logical buckets (for example, <code>posts</code>, <code>users</code>, <code>billing</code>) so your admin UI can render them without hand-maintaining a mapping file. Groups have <strong>no effect</strong> on authorization decisions.</p>
+<h2 id="the-column">The Column</h2>
+<p>The <code>permissions</code> table ships with an optional, nullable, indexed <code>group</code> column. Set it when you create the permission:</p>
+<pre><code class="language-js">await Permission.findOrCreate('posts.publish', { group: 'posts' });
+await Permission.findOrCreate('posts.archive', { group: 'posts' });
+await Permission.findOrCreate('users.invite', { group: 'users' });
+await Permission.findOrCreate('system.debug'); // no group</code></pre>
+<h2 id="querying-by-group">Querying By Group</h2>
+<pre><code class="language-js">const postPermissions = await Permission.findByGroup('posts');
+// Permission[] filtered by { group: 'posts' }</code></pre>
+<h2 id="rendering-grouped-for-the-ui">Rendering Grouped For The UI</h2>
+<pre><code class="language-js">const grouped = await Permission.groupedBy();
+// {
+//   posts: [Permission, Permission],
+//   users: [Permission],
+//   ungrouped: [Permission],
+// }</code></pre>
+<p><code>Permission.groupedBy()</code> reads every permission, groups them by the configured <code>columns.group</code> value, and returns a plain object. Permissions without a group go under <code>ungrouped</code> so your UI can render them in a fallback section.</p>
+<p>You can pass a different column to <code>groupedBy(column)</code> if you have migrated permissions into another bucket key:</p>
+<pre><code class="language-js">await Permission.groupedBy('category');</code></pre>
+<h2 id="example-admin-checkboxes">Example: Admin Checkboxes</h2>
+<pre><code class="language-jsx">const grouped = await Permission.groupedBy();
+
+Object.entries(grouped).forEach(([group, permissions]) =&gt; {
+  console.log(`## ${group}`);
+  permissions.forEach((permission) =&gt; {
+    console.log(`- ${permission.name}`);
+  });
+});</code></pre>
+<p>In a React/Vue admin panel this pattern drops directly into a grouped checkbox list — one section per group, with rows of permission toggles.</p>
+<h2 id="renaming-the-column">Renaming The Column</h2>
+<p>If your application already stores a &quot;scope&quot; or &quot;category&quot; column, override the config:</p>
+<pre><code class="language-js">// config/permissions.js
+export default {
+  columns: {
+    group: 'category',
+  },
+};</code></pre>
+<p><code>Permission.findByGroup(value)</code> and <code>Permission.groupedBy()</code> read the column name from the live config, so changing it once updates every call site.</p>
+<h2 id="things-groups-do-not-do">Things Groups Do NOT Do</h2>
+<ul>
+  <li><strong>They do not grant permissions.</strong> A user with the <code>posts</code> &quot;group&quot; is not a thing. Assign roles or individual permissions as usual.</li>
+  <li><strong>They do not cascade.</strong> Renaming a group on one permission does not update siblings automatically.</li>
+  <li><strong>They are not enforced unique per-name.</strong> The same permission name can exist only once, but groups can contain as many permissions as you like.</li>
+</ul>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="policies.html">
+        <small>Previous</small>
+        <strong>Policies</strong>
+      </a>
+    
+      
+      <a href="migrations.html">
+        <small>Next</small>
+        <strong>Migrations</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#the-column">The Column</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#querying-by-group">Querying By Group</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#rendering-grouped-for-the-ui">Rendering Grouped For The UI</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#example-admin-checkboxes">Example: Admin Checkboxes</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#renaming-the-column">Renaming The Column</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#things-groups-do-not-do">Things Groups Do NOT Do</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

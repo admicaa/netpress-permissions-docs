@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Policies | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-policies">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link is-active" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Authorization</div>
+            <h1 id="policies">Policies</h1>
+<p>Policies encapsulate resource-specific authorization rules. They are ordinary classes whose methods receive the current user and the resource in question, and return (or resolve) a boolean.</p>
+<h2 id="defining-a-policy">Defining A Policy</h2>
+<pre><code class="language-js">export default class PostPolicy {
+  async view(user, post) {
+    return post.status === 'published' || post.userId === user.id;
+  }
+
+  async update(user, post) {
+    return user.id === post.userId;
+  }
+
+  async delete(user, post) {
+    return user.hasRole('admin');
+  }
+}</code></pre>
+<p>Each method name maps to an ability. When authorization is asked for <code>update</code> against a <code>Post</code>, the registered policy's <code>update</code> method is called.</p>
+<h2 id="registering-policies">Registering Policies</h2>
+<pre><code class="language-js">import { registerPolicy } from '@admicaa/netpress-permissions';
+import Post from '../models/Post.js';
+import PostPolicy from './policies/PostPolicy.js';
+
+registerPolicy(Post, PostPolicy);</code></pre>
+<p>You can also register a bulk map:</p>
+<pre><code class="language-js">import { registerPolicies } from '@admicaa/netpress-permissions';
+
+registerPolicies({
+  Post: PostPolicy,
+  Comment: CommentPolicy,
+});</code></pre>
+<p>The key can be a class, a class name, or any string the framework uses to identify the resource (for example, a morph alias).</p>
+<h2 id="where-to-register">Where To Register</h2>
+<p>The tidiest place is a dedicated service provider:</p>
+<pre><code class="language-js">import { ServiceProvider } from '@admicaa/netpress';
+import { registerPolicy } from '@admicaa/netpress-permissions';
+import Post from '../models/Post.js';
+import PostPolicy from './policies/PostPolicy.js';
+
+export default class AuthServiceProvider extends ServiceProvider {
+  async boot() {
+    registerPolicy(Post, PostPolicy);
+  }
+}</code></pre>
+<p>Providers run at application boot so the policies are available before any request reaches a controller.</p>
+<h2 id="consuming-policies">Consuming Policies</h2>
+<p>Anywhere <code>can()</code> is called with a resource, policies are consulted first:</p>
+<pre><code class="language-js">import { can } from '@admicaa/netpress-permissions';
+
+await user.can('update', post);                // via HasPermissions trait
+await can(user, 'update', post);               // core helper
+await AuthGuard.can('update', 'id');      // route middleware</code></pre>
+<p>If the method is missing from the policy, authorization falls through to the user's role/permission graph, letting you mix policies and permissions in the same app without ceremony.</p>
+<h2 id="returning-reasons">Returning Reasons</h2>
+<p>Policies can throw or return enriched objects, but authorization only inspects their truthy/falsy status. If you need to surface reasons for failure, throw a custom exception from inside the policy and catch it in your controller.</p>
+<h2 id="inspecting-registered-policies">Inspecting Registered Policies</h2>
+<pre><code class="language-js">import { listPolicies, resolvePolicy } from '@admicaa/netpress-permissions';
+
+listPolicies();            // [[resource, PolicyClass], ...]
+resolvePolicy(Post);       // PolicyClass or null</code></pre>
+<p>Both methods are useful in dev-only dashboards and tests.</p>
+<h2 id="resetting-policies">Resetting Policies</h2>
+<p><code>resetPolicies()</code> clears the registered policy map. Call it in test teardown when you need to isolate policy state between suites.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="auth-guard.html">
+        <small>Previous</small>
+        <strong>Auth Guard</strong>
+      </a>
+    
+      
+      <a href="permission-groups.html">
+        <small>Next</small>
+        <strong>Permission Groups</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#defining-a-policy">Defining A Policy</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#registering-policies">Registering Policies</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#where-to-register">Where To Register</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#consuming-policies">Consuming Policies</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#returning-reasons">Returning Reasons</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#inspecting-registered-policies">Inspecting Registered Policies</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#resetting-policies">Resetting Policies</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>

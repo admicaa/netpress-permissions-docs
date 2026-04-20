@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Publishing Assets | NetPress Permissions Docs</title>
+    <meta name="description" content="Laravel-style roles, permissions, policies, and AuthGuard for NetPress applications." />
+    <link rel="icon" href="logo/favicon.ico" sizes="any" />
+    <link rel="icon" href="logo/netpress-shield.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="page-publishing">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="NetPress Permissions Docs">
+        <img class="brand-icon" src="logo/netpress-shield.svg" alt="" aria-hidden="true" />
+        <span class="brand-copy">
+          <span class="brand-name">Permissions</span>
+          <span class="brand-tagline">Roles, permissions, and policies for NetPress</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="topbar-meta">
+          <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+        </div>
+        <a class="topbar-link" href="index.html">Overview</a>
+        <a class="topbar-link" href="installation.html">Installation</a>
+        <a class="topbar-link" href="policies.html">Policies</a>
+        <a class="topbar-link" href="auth-guard.html">Auth Guard</a>
+        <button class="nav-toggle" type="button" data-nav-toggle>Menu</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        
+    
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Getting Started</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="index.html">Start Here</a></li>
+<li><a class="sidebar-link" href="installation.html">Installation</a></li>
+<li><a class="sidebar-link" href="configuration.html">Configuration</a></li>
+<li><a class="sidebar-link is-active" href="publishing.html">Publishing Assets</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Core Concepts</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="roles-and-permissions.html">Roles and Permissions</a></li>
+<li><a class="sidebar-link" href="models.html">Models</a></li>
+<li><a class="sidebar-link" href="traits.html">Traits</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Authorization</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="auth-guard.html">Auth Guard</a></li>
+<li><a class="sidebar-link" href="policies.html">Policies</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Features</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="permission-groups.html">Permission Groups</a></li>
+<li><a class="sidebar-link" href="migrations.html">Migrations</a></li>
+          </ul>
+        </section>
+      
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Reference</h2>
+          <ul class="sidebar-list">
+            <li><a class="sidebar-link" href="api.html">API Reference</a></li>
+<li><a class="sidebar-link" href="testing.html">Testing</a></li>
+          </ul>
+        </section>
+      
+
+    <section class="sidebar-meta">
+      <p class="sidebar-meta-title">Versions</p>
+      <div class="version-stack">
+        <span class="version-badge"><span>NetPress</span><strong>v0.1.6</strong></span>
+<span class="version-badge"><span>Permissions</span><strong>v0.2.2</strong></span>
+<span class="version-badge"><span>Docs</span><strong>v0.2.1</strong></span>
+      </div>
+      <p class="sidebar-meta-note">Docs follow the checked-in source of <code>@admicaa/netpress-permissions</code>.</p>
+    </section>
+  
+      </aside>
+
+      <div class="content-shell">
+        <main class="content">
+          
+
+          <article class="article">
+            <div class="eyebrow">Getting Started</div>
+            <h1 id="publishing-assets">Publishing Assets</h1>
+<p>The package ships a publisher that integrates with NetPress's <code>vendor:publish</code> artisan command. It is intentionally modelled after Laravel's <code>--tag</code> convention so you can publish assets selectively.</p>
+<h2 id="publishing-everything">Publishing Everything</h2>
+<pre><code class="language-bash">npm run artisan -- vendor:publish --provider=NetpressPermissionsServiceProvider</code></pre>
+<p>This writes four files into your application:</p>
+<ul>
+  <li><code>config/permissions.js</code></li>
+  <li><code>database/migrations/&amp;lt;timestamp&amp;gt;_create_permission_tables.js</code></li>
+  <li><code>app/Providers/PermissionsServiceProvider.js</code></li>
+  <li>appends a registration into <code>bootstrap/providers.js</code></li>
+</ul>
+<p>If you have more than one database connection configured, the publisher prompts you to choose which connection should own the permissions tables. The generated migration and config are customised for that choice.</p>
+<h2 id="publishing-by-tag">Publishing By Tag</h2>
+<p>Use tags to publish a single concern:</p>
+<pre><code class="language-bash">npm run artisan -- vendor:publish --tag=config --provider=NetpressPermissionsServiceProvider
+npm run artisan -- vendor:publish --tag=migrations --provider=NetpressPermissionsServiceProvider
+npm run artisan -- vendor:publish --tag=provider --provider=NetpressPermissionsServiceProvider</code></pre>
+<p>The supported tags are:</p>
+<ul>
+  <li><code>config</code> or <code>permissions</code></li>
+  <li><code>migrations</code> or <code>migration</code></li>
+  <li><code>provider</code> or <code>providers</code></li>
+  <li><code>permissions</code> / <code>netpress-permissions</code> — publishes all three</li>
+</ul>
+<h2 id="behaviour-when-files-exist">Behaviour When Files Exist</h2>
+<p>By default the publisher <strong>skips</strong> existing files so re-running the command is safe. Pass <code>--force</code> to overwrite.</p>
+<pre><code class="language-bash">npm run artisan -- vendor:publish --provider=NetpressPermissionsServiceProvider --force</code></pre>
+<h2 id="mongo-connections">Mongo Connections</h2>
+<p>When you pick a Mongo connection the generated migration emits:</p>
+<pre><code class="language-js">await createPermissionTables(schema.connection('mongo'), permissionsConfig);</code></pre>
+<p>The schema primitives in NetPress translate this into Mongo collection creation automatically, so the same <code>createPermissionTables</code> helper covers both SQL and Mongo back ends.</p>
+<h2 id="calling-the-publisher-programmatically">Calling The Publisher Programmatically</h2>
+<pre><code class="language-js">import { publishPermissionsPackage } from '@admicaa/netpress-permissions';
+
+await publishPermissionsPackage({
+  appRoot: process.cwd(),
+  connectionName: 'mongo',
+  connectionDescriptor: { name: 'mongo', rawDriver: 'mongo' },
+  tag: 'migrations',
+  force: true,
+});</code></pre>
+<p>This is the same code path the artisan command uses, which makes it easy to wire your own CLI or scripted installers.</p>
+
+            
+    <nav class="page-nav" aria-label="Page navigation">
+      
+      <a href="configuration.html">
+        <small>Previous</small>
+        <strong>Configuration</strong>
+      </a>
+    
+      
+      <a href="roles-and-permissions.html">
+        <small>Next</small>
+        <strong>Roles and Permissions</strong>
+      </a>
+    
+    </nav>
+  
+            <p class="footer-note">Synced to netpress v0.1.6 · permissions v0.2.2 · docs v0.2.1. Static HTML output ready for local preview and publishing.</p>
+          </article>
+        </main>
+
+        
+    <aside class="toc">
+      <h2>On This Page</h2>
+      <ul class="toc-list">
+        
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#publishing-everything">Publishing Everything</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#publishing-by-tag">Publishing By Tag</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#behaviour-when-files-exist">Behaviour When Files Exist</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#mongo-connections">Mongo Connections</a>
+        </li>
+      
+
+        <li class="toc-item">
+          <a class="toc-link level-2" href="#calling-the-publisher-programmatically">Calling The Publisher Programmatically</a>
+        </li>
+      
+      </ul>
+    </aside>
+  
+      </div>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
